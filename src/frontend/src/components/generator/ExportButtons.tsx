@@ -1,17 +1,23 @@
-import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Copy, Download, FileText, Printer, Loader2, Lock } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { PLANS, type PlanTier } from "@/lib/planConfig";
+import { Copy, Download, FileText, Loader2, Lock, Printer } from "lucide-react";
+import type React from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { MergedDocument } from "../../types/documentTypes";
-import { copyToClipboard, downloadTxt, downloadDoc, downloadPDF } from "../../lib/exportHandlers";
+import {
+  copyToClipboard,
+  downloadDoc,
+  downloadPDF,
+  downloadTxt,
+} from "../../lib/exportHandlers";
+import type { MergedDocument } from "../../types/documentTypes";
 import { SendEmailButton } from "./SendEmailButton";
-import { type PlanTier, PLANS } from "@/lib/planConfig";
 
 interface ExportButtonsProps {
   document: MergedDocument;
@@ -28,7 +34,11 @@ interface ExportAction {
   action: () => void | Promise<void>;
 }
 
-export function ExportButtons({ document, logoDataUrl, planTier = "free" }: ExportButtonsProps) {
+export function ExportButtons({
+  document,
+  logoDataUrl,
+  planTier = "basic",
+}: ExportButtonsProps) {
   const [copying, setCopying] = useState(false);
   const allowedFormats = PLANS[planTier].exportFormats as string[];
 

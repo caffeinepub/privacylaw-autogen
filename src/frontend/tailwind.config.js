@@ -16,9 +16,27 @@ export default {
         },
         extend: {
             fontFamily: {
-                sans: ['Inter', 'system-ui', 'sans-serif'],
-                serif: ['Merriweather', 'Georgia', 'serif'],
-                legal: ['Merriweather', 'Georgia', 'serif'],
+                sans: [
+                    'ui-sans-serif',
+                    '-apple-system',
+                    'BlinkMacSystemFont',
+                    '"Segoe UI Variable Display"',
+                    '"Segoe UI"',
+                    'system-ui',
+                    'sans-serif',
+                ],
+                display: [
+                    'ui-sans-serif',
+                    '-apple-system',
+                    'BlinkMacSystemFont',
+                    '"Segoe UI Variable Display"',
+                    '"Segoe UI"',
+                    'system-ui',
+                    'sans-serif',
+                ],
+                serif: ['Georgia', '"Times New Roman"', 'Times', 'serif'],
+                legal: ['Georgia', '"Times New Roman"', 'Times', 'serif'],
+                mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
             },
             colors: {
                 border: 'oklch(var(--border))',

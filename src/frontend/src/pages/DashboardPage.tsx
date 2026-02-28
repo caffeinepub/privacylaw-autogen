@@ -1,37 +1,34 @@
-import { useState, useEffect, useCallback } from "react";
-import {
-  Shield,
-  LogOut,
-  Users,
-  Plus,
-  Trash2,
-  Loader2,
-  TrendingUp,
-  Calendar,
-  ArrowRight,
-  Crown,
-} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { toast } from "sonner";
-import { useInternetIdentity } from "@/hooks/useInternetIdentity";
 import { useActor } from "@/hooks/useActor";
+import { useInternetIdentity } from "@/hooks/useInternetIdentity";
 import { useSubscription } from "@/hooks/useSubscription";
 import {
   PLANS,
-  PLAN_ORDER,
   PLAN_BADGE_STYLES,
-  CURRENCY_SYMBOLS,
-  detectCurrency,
+  PLAN_ORDER,
   type PlanTier,
-  type Currency,
   getPlansAbove,
 } from "@/lib/planConfig";
 import type { Principal } from "@icp-sdk/core/principal";
+import {
+  ArrowRight,
+  Calendar,
+  Crown,
+  Loader2,
+  LogOut,
+  Plus,
+  Shield,
+  Trash2,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface DashboardPageProps {
   onNavigate: (page: "landing" | "generator" | "dashboard") => void;
@@ -53,7 +50,8 @@ function formatExpiry(timestamp: bigint): string {
 }
 
 function getPlanProgress(usageCount: bigint, monthlyLimit: number): number {
-  if (monthlyLimit === Infinity) return 0;
+  if (monthlyLimit === -1 || monthlyLimit === Number.POSITIVE_INFINITY)
+    return 0;
   const used = Number(usageCount);
   return Math.min((used / monthlyLimit) * 100, 100);
 }
@@ -61,11 +59,11 @@ function getPlanProgress(usageCount: bigint, monthlyLimit: number): number {
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const { identity, clear } = useInternetIdentity();
   const { actor } = useActor();
-  const { plan, planTier, isLoading, usageCount, isExpired, refreshPlan } = useSubscription();
+  const { plan, planTier, isLoading, usageCount, isExpired, refreshPlan } =
+    useSubscription();
   const [teamMembers, setTeamMembers] = useState<Principal[]>([]);
   const [newMemberInput, setNewMemberInput] = useState("");
   const [teamLoading, setTeamLoading] = useState(false);
-  const [currency] = useState<Currency>(() => detectCurrency());
 
   const isLoggedIn = !!identity && !identity.getPrincipal().isAnonymous();
   const principal = identity?.getPrincipal().toString() ?? "";
@@ -73,7 +71,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const monthlyLimit = planConfig.monthlyLimit;
   const progress = getPlanProgress(usageCount, monthlyLimit);
   const plansAbove = getPlansAbove(planTier);
-  const hasTeam = planTier === "team" || planTier === "enterprise";
+  const hasTeam = planTier === "ultra";
 
   const loadTeamMembers = useCallback(async () => {
     if (!actor || !hasTeam) return;
@@ -94,7 +92,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     setTeamLoading(true);
     try {
       // Dynamically import Principal to parse from text
-      const { Principal: PrincipalClass } = await import("@icp-sdk/core/principal");
+      const { Principal: PrincipalClass } = await import(
+        "@icp-sdk/core/principal"
+      );
       const memberPrincipal = PrincipalClass.fromText(newMemberInput.trim());
       await actor.addTeamMember(
         identity!.getPrincipal() as Principal,
@@ -103,7 +103,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       toast.success("Team member added");
       setNewMemberInput("");
       await loadTeamMembers();
-    } catch (e) {
+    } catch (_e) {
       toast.error("Failed to add member. Check the principal format.");
     } finally {
       setTeamLoading(false);
@@ -114,7 +114,10 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     if (!actor) return;
     setTeamLoading(true);
     try {
-      await actor.removeTeamMember(identity!.getPrincipal() as Principal, member);
+      await actor.removeTeamMember(
+        identity!.getPrincipal() as Principal,
+        member,
+      );
       toast.success("Team member removed");
       await loadTeamMembers();
     } catch {
@@ -134,7 +137,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="text-center space-y-4">
-          <p className="text-muted-foreground">Please sign in to view your dashboard.</p>
+          <p className="text-muted-foreground">
+            Please sign in to view your dashboard.
+          </p>
           <Button onClick={() => onNavigate("landing")}>Go to Home</Button>
         </div>
       </div>
@@ -189,7 +194,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xl font-bold">{PLANS[planTier].name}</span>
+                      <span className="text-xl font-bold">
+                        {PLANS[planTier].name}
+                      </span>
                       <span
                         className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${PLAN_BADGE_STYLES[planTier]}`}
                       >
@@ -210,7 +217,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                       onClick={() => {
                         onNavigate("landing");
                         setTimeout(() => {
-                          document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
+                          document
+                            .getElementById("pricing")
+                            ?.scrollIntoView({ behavior: "smooth" });
                         }, 100);
                       }}
                     >
@@ -240,22 +249,29 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               ) : (
                 <>
                   <div className="flex items-end justify-between">
-                    <span className="text-3xl font-bold">{Number(usageCount)}</span>
+                    <span className="text-3xl font-bold">
+                      {Number(usageCount)}
+                    </span>
                     <span className="text-muted-foreground text-sm mb-1">
-                      {monthlyLimit === Infinity ? "/ Unlimited" : `/ ${monthlyLimit} generations`}
+                      {monthlyLimit === -1 ||
+                      monthlyLimit === Number.POSITIVE_INFINITY
+                        ? "/ Unlimited"
+                        : `/ ${monthlyLimit} generations`}
                     </span>
                   </div>
-                  {monthlyLimit !== Infinity && (
-                    <>
-                      <Progress value={progress} className="h-2" />
-                      <p className="text-xs text-muted-foreground">
-                        {monthlyLimit - Number(usageCount) > 0
-                          ? `${monthlyLimit - Number(usageCount)} generation${monthlyLimit - Number(usageCount) !== 1 ? "s" : ""} remaining`
-                          : "Monthly limit reached — upgrade to continue"}
-                      </p>
-                    </>
-                  )}
-                  {monthlyLimit === Infinity && (
+                  {monthlyLimit !== -1 &&
+                    monthlyLimit !== Number.POSITIVE_INFINITY && (
+                      <>
+                        <Progress value={progress} className="h-2" />
+                        <p className="text-xs text-muted-foreground">
+                          {monthlyLimit - Number(usageCount) > 0
+                            ? `${monthlyLimit - Number(usageCount)} generation${monthlyLimit - Number(usageCount) !== 1 ? "s" : ""} remaining`
+                            : "Monthly limit reached — upgrade to continue"}
+                        </p>
+                      </>
+                    )}
+                  {(monthlyLimit === -1 ||
+                    monthlyLimit === Number.POSITIVE_INFINITY) && (
                     <p className="text-xs text-muted-foreground">
                       Unlimited generations included in your plan
                     </p>
@@ -275,7 +291,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Internet Identity</p>
+                <p className="text-xs text-muted-foreground mb-1">
+                  Internet Identity
+                </p>
                 <code className="text-xs bg-muted px-2 py-1 rounded font-mono block break-all">
                   {truncatePrincipal(principal)}
                 </code>
@@ -312,7 +330,8 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   Team Members
                   <Badge variant="secondary" className="text-xs">
                     {teamMembers.length}
-                    {PLANS[planTier].teamSeats !== Infinity
+                    {PLANS[planTier].teamSeats !== -1 &&
+                    PLANS[planTier].teamSeats !== Number.POSITIVE_INFINITY
                       ? ` / ${PLANS[planTier].teamSeats}`
                       : " members"}
                   </Badge>
@@ -345,7 +364,8 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 {/* Member list */}
                 {teamMembers.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-4">
-                    No team members added yet. Add members using their Principal ID.
+                    No team members added yet. Add members using their Principal
+                    ID.
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -387,25 +407,27 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {plansAbove.slice(0, 3).map((tier: PlanTier) => {
                     const upgradePlan = PLANS[tier];
-                    const price = upgradePlan.prices[currency];
-                    const stripeUrl = upgradePlan.stripe[currency];
                     return (
                       <div
                         key={tier}
                         className="p-4 rounded-xl border border-border/60 hover:border-primary/40 transition-all group"
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <span className="font-semibold text-sm">{upgradePlan.name}</span>
+                          <span className="font-semibold text-sm">
+                            {upgradePlan.name}
+                          </span>
                           <span
                             className={`text-xs px-2 py-0.5 rounded-full font-medium ${PLAN_BADGE_STYLES[tier]}`}
                           >
-                            {CURRENCY_SYMBOLS[currency]}
-                            {price.toLocaleString()}/yr
+                            {upgradePlan.tagline}
                           </span>
                         </div>
                         <ul className="space-y-1 mb-3">
                           {upgradePlan.features.slice(0, 3).map((f) => (
-                            <li key={f} className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                            <li
+                              key={f}
+                              className="flex items-start gap-1.5 text-xs text-muted-foreground"
+                            >
                               <span className="text-success mt-0.5">✓</span>
                               {f}
                             </li>
@@ -414,8 +436,14 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                         <Button
                           size="sm"
                           className="w-full gap-1.5"
-                          onClick={() => stripeUrl && window.open(stripeUrl, "_blank", "noopener,noreferrer")}
-                          disabled={!stripeUrl}
+                          onClick={() => {
+                            onNavigate("landing");
+                            setTimeout(() => {
+                              document
+                                .getElementById("pricing")
+                                ?.scrollIntoView({ behavior: "smooth" });
+                            }, 100);
+                          }}
                         >
                           Upgrade to {upgradePlan.name}
                           <ArrowRight className="h-3.5 w-3.5" />

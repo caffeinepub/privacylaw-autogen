@@ -1,6 +1,6 @@
-import React from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Calendar, Shield } from 'lucide-react';
+import { Badge } from "@/components/ui/badge";
+import { Calendar, Shield } from "lucide-react";
+import React from "react";
 
 interface VersionBadgeProps {
   frameworkName: string;
@@ -8,9 +8,16 @@ interface VersionBadgeProps {
   lastReviewed?: string;
 }
 
-export function VersionBadge({ frameworkName, version, lastReviewed }: VersionBadgeProps) {
+export function VersionBadge({
+  frameworkName,
+  version,
+  lastReviewed,
+}: VersionBadgeProps) {
   const reviewDate = lastReviewed
-    ? new Date(lastReviewed).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+    ? new Date(lastReviewed).toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+      })
     : null;
 
   return (

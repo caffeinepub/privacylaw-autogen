@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from "react";
 
 export function useLogoUpload() {
   const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
@@ -7,13 +7,13 @@ export function useLogoUpload() {
 
   const uploadLogo = useCallback((file: File) => {
     setError(null);
-    const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+    const validTypes = ["image/png", "image/jpeg", "image/jpg"];
     if (!validTypes.includes(file.type)) {
-      setError('Please upload a PNG or JPG/JPEG file.');
+      setError("Please upload a PNG or JPG/JPEG file.");
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError('File size must be under 2MB.');
+      setError("File size must be under 2MB.");
       return;
     }
 

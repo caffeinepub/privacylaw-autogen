@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
-import { useInternetIdentity } from "./useInternetIdentity";
-import { useActor } from "./useActor";
+import { useCallback, useEffect, useState } from "react";
 import type { Subscription } from "../backend.d";
-import { type PlanTier } from "../lib/planConfig";
+import type { PlanTier } from "../lib/planConfig";
+import { useActor } from "./useActor";
+import { useInternetIdentity } from "./useInternetIdentity";
 
 export interface SubscriptionState {
   plan: Subscription | null;
@@ -15,8 +15,18 @@ export interface SubscriptionState {
 }
 
 function parsePlanTier(tier: string): PlanTier {
-  const valid: PlanTier[] = ["free", "starter", "professional", "team", "enterprise"];
-  return valid.includes(tier as PlanTier) ? (tier as PlanTier) : "free";
+  // Support new tier names
+  const newValid: PlanTier[] = ["basic", "premium", "pro", "ultra"];
+  if (newValid.includes(tier as PlanTier)) return tier as PlanTier;
+  // Legacy tier name mapping (for backward compatibility)
+  const legacyMap: Record<string, PlanTier> = {
+    free: "basic",
+    starter: "basic",
+    professional: "premium",
+    team: "pro",
+    enterprise: "ultra",
+  };
+  return legacyMap[tier] ?? "basic";
 }
 
 function isSubscriptionExpired(sub: Subscription): boolean {
@@ -74,7 +84,7 @@ export function useSubscription(): SubscriptionState {
     }
   }, [isLoggedIn, actor, actorLoading, refreshPlan]);
 
-  const planTier: PlanTier = plan ? parsePlanTier(plan.planTier) : "free";
+  const planTier: PlanTier = plan ? parsePlanTier(plan.planTier) : "basic";
   const isExpired = plan ? isSubscriptionExpired(plan) : false;
 
   return {

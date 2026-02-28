@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Pencil, Check, RotateCcw } from 'lucide-react';
-import { ClauseSection } from '../../types/documentTypes';
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Check, Pencil, RotateCcw } from "lucide-react";
+import React, { useState } from "react";
+import type { ClauseSection } from "../../types/documentTypes";
 
 interface EditableDocumentSectionProps {
   section: ClauseSection;
@@ -23,10 +23,11 @@ export function EditableDocumentSection({
   editedContent,
 }: EditableDocumentSectionProps) {
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState("");
   const [hovered, setHovered] = useState(false);
 
-  const displayContent = isEdited && editedContent !== undefined ? editedContent : section.content;
+  const displayContent =
+    isEdited && editedContent !== undefined ? editedContent : section.content;
 
   function startEdit() {
     setDraft(displayContent);
@@ -40,19 +41,20 @@ export function EditableDocumentSection({
 
   function cancelEdit() {
     setEditing(false);
-    setDraft('');
+    setDraft("");
   }
 
-  const HeadingTag = depth === 0 ? 'h3' : depth === 1 ? 'h4' : 'h5';
-  const headingClass = depth === 0
-    ? 'text-base font-semibold text-foreground mt-6 mb-2'
-    : depth === 1
-    ? 'text-sm font-semibold text-foreground mt-4 mb-1.5'
-    : 'text-sm font-medium text-foreground mt-3 mb-1';
+  const HeadingTag = depth === 0 ? "h3" : depth === 1 ? "h4" : "h5";
+  const headingClass =
+    depth === 0
+      ? "text-base font-semibold text-foreground mt-6 mb-2"
+      : depth === 1
+        ? "text-sm font-semibold text-foreground mt-4 mb-1.5"
+        : "text-sm font-medium text-foreground mt-3 mb-1";
 
   return (
     <div
-      className={`group relative ${depth > 0 ? 'ml-4 pl-3 border-l border-border/50' : ''}`}
+      className={`group relative ${depth > 0 ? "ml-4 pl-3 border-l border-border/50" : ""}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -60,7 +62,12 @@ export function EditableDocumentSection({
         <HeadingTag className={`${headingClass} flex-1`}>
           {section.title}
           {isEdited && (
-            <Badge variant="secondary" className="ml-2 text-xs py-0 align-middle">Edited</Badge>
+            <Badge
+              variant="secondary"
+              className="ml-2 text-xs py-0 align-middle"
+            >
+              Edited
+            </Badge>
           )}
         </HeadingTag>
         {!editing && (hovered || isEdited) && (
@@ -93,16 +100,25 @@ export function EditableDocumentSection({
         <div className="space-y-2 mt-1">
           <Textarea
             value={draft}
-            onChange={e => setDraft(e.target.value)}
+            onChange={(e) => setDraft(e.target.value)}
             className="min-h-[120px] text-sm font-mono"
             autoFocus
           />
           <div className="flex gap-2">
-            <Button size="sm" onClick={saveEdit} className="gap-1.5 h-7 text-xs">
+            <Button
+              size="sm"
+              onClick={saveEdit}
+              className="gap-1.5 h-7 text-xs"
+            >
               <Check className="h-3 w-3" />
               Save
             </Button>
-            <Button size="sm" variant="outline" onClick={cancelEdit} className="h-7 text-xs">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={cancelEdit}
+              className="h-7 text-xs"
+            >
               Cancel
             </Button>
           </div>
@@ -113,7 +129,7 @@ export function EditableDocumentSection({
         </div>
       )}
 
-      {section.subsections?.map(sub => (
+      {section.subsections?.map((sub) => (
         <EditableDocumentSection
           key={sub.id}
           section={sub}

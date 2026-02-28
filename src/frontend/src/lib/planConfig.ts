@@ -1,122 +1,253 @@
-export const PLANS = {
-  free: {
-    name: "Free",
-    monthlyLimit: 3,
-    countries: ["gdpr", "uk-dpa-2018"] as string[] | "all",
-    exportFormats: ["copy"] as string[],
-    savedDrafts: 0,
+// ─────────────────────────────────────────────────────────────────────────────
+// PrivacyLaw AutoGen — Plan & Pricing Configuration
+// 4 Tiers × 4 Billing Cycles × 4 Currencies
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type Currency = "INR" | "USD" | "EUR" | "GBP";
+export type BillingCycle = "monthly" | "quarterly" | "biannual" | "annual";
+export type PlanTier = "basic" | "premium" | "pro" | "ultra";
+
+// Monthly base prices (all other cycles derived from these with discounts)
+// USD monthly base: Basic $9 | Premium $19 | Pro $39 | Ultra $79
+const MONTHLY_BASE_USD: Record<PlanTier, number> = {
+  basic: 9,
+  premium: 19,
+  pro: 39,
+  ultra: 79,
+};
+
+// Currency multipliers relative to USD (approximate PPP-adjusted)
+const CURRENCY_MULTIPLIER: Record<Currency, number> = {
+  USD: 1,
+  EUR: 0.92,
+  GBP: 0.8,
+  INR: 83,
+};
+
+// Billing cycle discount rates
+export const CYCLE_DISCOUNTS: Record<BillingCycle, number> = {
+  monthly: 0,
+  quarterly: 0.1, // 10% off
+  biannual: 0.2, // 20% off
+  annual: 0.35, // 35% off
+};
+
+export const CYCLE_MONTHS: Record<BillingCycle, number> = {
+  monthly: 1,
+  quarterly: 3,
+  biannual: 6,
+  annual: 12,
+};
+
+export const CYCLE_LABELS: Record<BillingCycle, string> = {
+  monthly: "Monthly",
+  quarterly: "3 Months",
+  biannual: "6 Months",
+  annual: "Annual",
+};
+
+export const CYCLE_SUBLABELS: Record<BillingCycle, string> = {
+  monthly: "Billed every month",
+  quarterly: "Billed every 3 months",
+  biannual: "Billed every 6 months",
+  annual: "Billed once per year",
+};
+
+function calcPrice(
+  tier: PlanTier,
+  cycle: BillingCycle,
+  currency: Currency,
+): number {
+  const baseUsd = MONTHLY_BASE_USD[tier];
+  const discountedMonthly = baseUsd * (1 - CYCLE_DISCOUNTS[cycle]);
+  const totalUsd = discountedMonthly * CYCLE_MONTHS[cycle];
+  const raw = totalUsd * CURRENCY_MULTIPLIER[currency];
+  // Round to clean numbers
+  if (currency === "INR") return Math.round(raw / 50) * 50;
+  return Math.round(raw);
+}
+
+// Pre-computed price table: [tier][cycle][currency]
+function buildPriceTable(): Record<
+  PlanTier,
+  Record<BillingCycle, Record<Currency, number>>
+> {
+  const tiers: PlanTier[] = ["basic", "premium", "pro", "ultra"];
+  const cycles: BillingCycle[] = ["monthly", "quarterly", "biannual", "annual"];
+  const currencies: Currency[] = ["INR", "USD", "EUR", "GBP"];
+
+  const table = {} as Record<
+    PlanTier,
+    Record<BillingCycle, Record<Currency, number>>
+  >;
+  for (const tier of tiers) {
+    table[tier] = {} as Record<BillingCycle, Record<Currency, number>>;
+    for (const cycle of cycles) {
+      table[tier][cycle] = {} as Record<Currency, number>;
+      for (const cur of currencies) {
+        table[tier][cycle][cur] = calcPrice(tier, cycle, cur);
+      }
+    }
+  }
+  return table;
+}
+
+export const PRICE_TABLE = buildPriceTable();
+
+// Stripe link placeholders — replace with real Stripe Payment Links
+// Format: STRIPE_LINKS[tier][cycle][currency]
+function buildStripePlaceholders(): Record<
+  PlanTier,
+  Record<BillingCycle, Record<Currency, string | null>>
+> {
+  const tiers: PlanTier[] = ["basic", "premium", "pro", "ultra"];
+  const cycles: BillingCycle[] = ["monthly", "quarterly", "biannual", "annual"];
+  const currencies: Currency[] = ["INR", "USD", "EUR", "GBP"];
+  const result = {} as Record<
+    PlanTier,
+    Record<BillingCycle, Record<Currency, string | null>>
+  >;
+  for (const tier of tiers) {
+    result[tier] = {} as Record<BillingCycle, Record<Currency, string | null>>;
+    for (const cycle of cycles) {
+      result[tier][cycle] = {} as Record<Currency, string | null>;
+      for (const cur of currencies) {
+        result[tier][cycle][cur] =
+          `https://buy.stripe.com/placeholder-${tier}-${cycle}-${cur.toLowerCase()}`;
+      }
+    }
+  }
+  return result;
+}
+
+export const STRIPE_LINKS = buildStripePlaceholders();
+
+// ─── Plan feature definitions ─────────────────────────────────────────────────
+
+export interface PlanDefinition {
+  name: string;
+  tagline: string;
+  monthlyLimit: number;
+  countries: string[] | "all";
+  exportFormats: string[];
+  savedDrafts: number;
+  watermark: boolean;
+  teamSeats: number;
+  features: string[];
+  notIncluded: string[];
+  highlight?: boolean;
+}
+
+export const PLANS: Record<PlanTier, PlanDefinition> = {
+  basic: {
+    name: "Basic",
+    tagline: "For freelancers and bloggers",
+    monthlyLimit: 5,
+    countries: ["gdpr", "uk-dpa-2018", "ccpa-cpra"] as string[],
+    exportFormats: ["copy", "txt"],
+    savedDrafts: 3,
     watermark: true,
     teamSeats: 0,
-    prices: { INR: 0, USD: 0, EUR: 0, GBP: 0 },
-    stripe: { INR: null, USD: null, EUR: null, GBP: null } as Record<Currency, string | null>,
     features: [
-      "GDPR + UK DPA only",
-      "3 policy generations/month",
-      "Copy export only",
-      "Watermarked output",
-    ],
-    notIncluded: ["All 10 countries/frameworks", "PDF/DOC export", "Saved drafts", "No watermark"],
-  },
-  starter: {
-    name: "Starter",
-    monthlyLimit: 15,
-    countries: "all" as string[] | "all",
-    exportFormats: ["copy", "txt"] as string[],
-    savedDrafts: 3,
-    watermark: false,
-    teamSeats: 0,
-    prices: { INR: 999, USD: 12, EUR: 11, GBP: 10 },
-    stripe: {
-      INR: "https://buy.stripe.com/placeholder-starter-inr",
-      USD: "https://buy.stripe.com/placeholder-starter-usd",
-      EUR: "https://buy.stripe.com/placeholder-starter-eur",
-      GBP: "https://buy.stripe.com/placeholder-starter-gbp",
-    } as Record<Currency, string | null>,
-    features: [
-      "All 10 countries/frameworks",
-      "15 generations/month",
-      "Copy + .txt export",
+      "5 policy generations / month",
+      "3 compliance frameworks (GDPR, UK, CCPA)",
+      "Privacy Policy generator",
+      "Copy + TXT export",
       "3 saved drafts",
-      "No watermark",
+      "Dark mode",
     ],
-    notIncluded: [],
+    notIncluded: [
+      "PDF / DOC export",
+      "All 12 frameworks",
+      "ToS & Cookie Policy generators",
+      "No watermark",
+      "AI Website Inspector",
+      "Team collaboration",
+    ],
   },
-  professional: {
-    name: "Professional",
-    monthlyLimit: Infinity,
-    countries: "all" as string[] | "all",
-    exportFormats: ["copy", "txt", "pdf", "doc"] as string[],
-    savedDrafts: Infinity,
+  premium: {
+    name: "Premium",
+    tagline: "For small businesses and agencies",
+    monthlyLimit: 25,
+    countries: "all",
+    exportFormats: ["copy", "txt", "pdf"],
+    savedDrafts: 20,
     watermark: false,
     teamSeats: 0,
-    prices: { INR: 2499, USD: 29, EUR: 27, GBP: 24 },
-    stripe: {
-      INR: "https://buy.stripe.com/placeholder-pro-inr",
-      USD: "https://buy.stripe.com/placeholder-pro-usd",
-      EUR: "https://buy.stripe.com/placeholder-pro-eur",
-      GBP: "https://buy.stripe.com/placeholder-pro-gbp",
-    } as Record<Currency, string | null>,
+    highlight: true,
     features: [
-      "All 10 countries/frameworks",
-      "Unlimited generations",
-      "All export formats (PDF/DOC/TXT)",
+      "25 policy generations / month",
+      "All 12 compliance frameworks",
+      "Privacy Policy, ToS & Cookie Policy",
+      "Copy, TXT + PDF export",
+      "20 saved drafts",
+      "No watermark",
+      "AI Website Inspector",
+      "Compliance checklist + risk score",
+      "Section-level editor",
+    ],
+    notIncluded: [
+      "DOC export",
+      "Team collaboration",
+      "DPIA & Data Breach templates",
+      "White-label export",
+      "API access",
+    ],
+  },
+  pro: {
+    name: "Pro",
+    tagline: "For SaaS, clinics and e-commerce",
+    monthlyLimit: -1, // unlimited
+    countries: "all",
+    exportFormats: ["copy", "txt", "pdf", "doc"],
+    savedDrafts: -1, // unlimited
+    watermark: false,
+    teamSeats: 0,
+    features: [
+      "Unlimited policy generations",
+      "All 12 compliance frameworks",
+      "All document types incl. DPIA & Data Breach",
+      "All export formats (PDF, DOC, TXT)",
       "Unlimited saved drafts",
       "No watermark",
+      "AI Website Inspector (full)",
+      "Multi-language document output",
+      "Logo branding on PDF export",
+      "Priority email support",
     ],
-    notIncluded: [],
-  },
-  team: {
-    name: "Team",
-    monthlyLimit: Infinity,
-    countries: "all" as string[] | "all",
-    exportFormats: ["copy", "txt", "pdf", "doc"] as string[],
-    savedDrafts: Infinity,
-    watermark: false,
-    teamSeats: 5,
-    prices: { INR: 6999, USD: 79, EUR: 73, GBP: 65 },
-    stripe: {
-      INR: "https://buy.stripe.com/placeholder-team-inr",
-      USD: "https://buy.stripe.com/placeholder-team-usd",
-      EUR: "https://buy.stripe.com/placeholder-team-eur",
-      GBP: "https://buy.stripe.com/placeholder-team-gbp",
-    } as Record<Currency, string | null>,
-    features: [
-      "Everything in Professional",
-      "5 team seats",
-      "Team management dashboard",
-      "Shared policy library",
-    ],
-    notIncluded: [],
-  },
-  enterprise: {
-    name: "Enterprise",
-    monthlyLimit: Infinity,
-    countries: "all" as string[] | "all",
-    exportFormats: ["copy", "txt", "pdf", "doc"] as string[],
-    savedDrafts: Infinity,
-    watermark: false,
-    teamSeats: Infinity,
-    prices: { INR: 19999, USD: 199, EUR: 183, GBP: 163 },
-    stripe: {
-      INR: "https://buy.stripe.com/placeholder-enterprise-inr",
-      USD: "https://buy.stripe.com/placeholder-enterprise-usd",
-      EUR: "https://buy.stripe.com/placeholder-enterprise-eur",
-      GBP: "https://buy.stripe.com/placeholder-enterprise-gbp",
-    } as Record<Currency, string | null>,
-    features: [
-      "Everything in Team",
-      "Unlimited team seats",
-      "Priority support",
-      "API access",
+    notIncluded: [
+      "Team collaboration seats",
       "White-label export",
+      "API access",
+    ],
+  },
+  ultra: {
+    name: "Ultra",
+    tagline: "For agencies and enterprises",
+    monthlyLimit: -1, // unlimited
+    countries: "all",
+    exportFormats: ["copy", "txt", "pdf", "doc"],
+    savedDrafts: -1, // unlimited
+    watermark: false,
+    teamSeats: -1, // unlimited
+    features: [
+      "Everything in Pro",
+      "Unlimited team seats",
+      "White-label export (your brand)",
+      "Bulk CSV policy generation",
+      "Client portal for agencies",
+      "API access",
+      "Dedicated account manager",
       "Custom compliance modules",
+      "SLA-backed priority support",
     ],
     notIncluded: [],
   },
-} as const;
+};
 
-export type PlanTier = keyof typeof PLANS;
-export type Currency = "INR" | "USD" | "EUR" | "GBP";
+export const PLAN_ORDER: PlanTier[] = ["basic", "premium", "pro", "ultra"];
+
+// ─── Currency helpers ─────────────────────────────────────────────────────────
 
 export const CURRENCY_SYMBOLS: Record<Currency, string> = {
   INR: "₹",
@@ -143,12 +274,24 @@ export function detectCurrency(): Currency {
   const locale = navigator.language || "en-US";
   if (locale.includes("en-IN") || locale.startsWith("hi")) return "INR";
   if (locale.includes("en-GB")) return "GBP";
-  const euroLocales = ["de", "fr", "es", "it", "nl", "pt", "pl", "sv", "da", "fi", "no"];
+  const euroLocales = [
+    "de",
+    "fr",
+    "es",
+    "it",
+    "nl",
+    "pt",
+    "pl",
+    "sv",
+    "da",
+    "fi",
+    "no",
+  ];
   if (euroLocales.some((l) => locale.startsWith(l))) return "EUR";
   return "USD";
 }
 
-export const PLAN_ORDER: PlanTier[] = ["free", "starter", "professional", "team", "enterprise"];
+// ─── Plan rank helpers ────────────────────────────────────────────────────────
 
 export function getPlanRank(tier: PlanTier): number {
   return PLAN_ORDER.indexOf(tier);
@@ -160,9 +303,31 @@ export function getPlansAbove(tier: PlanTier): PlanTier[] {
 }
 
 export const PLAN_BADGE_STYLES: Record<PlanTier, string> = {
-  free: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-  starter: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
-  professional: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300",
-  team: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300",
-  enterprise: "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
+  basic: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  premium: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
+  pro: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300",
+  ultra: "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
 };
+
+// ─── Pricing display helpers ──────────────────────────────────────────────────
+
+export function formatPrice(amount: number, currency: Currency): string {
+  const symbol = CURRENCY_SYMBOLS[currency];
+  if (currency === "INR") return `${symbol}${amount.toLocaleString("en-IN")}`;
+  return `${symbol}${amount.toLocaleString("en-US")}`;
+}
+
+export function getMonthlyEquivalent(
+  tier: PlanTier,
+  cycle: BillingCycle,
+  currency: Currency,
+): string {
+  const total = PRICE_TABLE[tier][cycle][currency];
+  const months = CYCLE_MONTHS[cycle];
+  const perMonth = total / months;
+  return formatPrice(Math.round(perMonth), currency);
+}
+
+export function getSavingsPercent(cycle: BillingCycle): number {
+  return Math.round(CYCLE_DISCOUNTS[cycle] * 100);
+}

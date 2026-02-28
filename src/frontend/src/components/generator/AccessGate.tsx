@@ -1,7 +1,13 @@
-import { Shield, Lock, Loader2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { useInternetIdentity } from "@/hooks/useInternetIdentity";
+import { ArrowRight, Loader2, Lock, Shield } from "lucide-react";
 
 interface AccessGateProps {
   children: React.ReactNode;
@@ -9,7 +15,8 @@ interface AccessGateProps {
 }
 
 export function AccessGate({ children, onNavigateToPricing }: AccessGateProps) {
-  const { identity, login, isLoggingIn, isInitializing } = useInternetIdentity();
+  const { identity, login, isLoggingIn, isInitializing } =
+    useInternetIdentity();
 
   const isLoggedIn = !!identity && !identity.getPrincipal().isAnonymous();
 
@@ -40,7 +47,8 @@ export function AccessGate({ children, onNavigateToPricing }: AccessGateProps) {
           </div>
           <h1 className="text-2xl font-bold mb-2">Sign In to Continue</h1>
           <p className="text-muted-foreground text-sm max-w-xs mx-auto">
-            Create your free account to start generating privacy policies instantly.
+            Create your free account to start generating privacy policies
+            instantly.
           </p>
         </div>
 
@@ -51,8 +59,8 @@ export function AccessGate({ children, onNavigateToPricing }: AccessGateProps) {
               PrivacyLaw AutoGen
             </CardTitle>
             <CardDescription className="text-xs">
-              Sign in with Internet Identity — no password required. Free plan gives you 3 policy
-              generations/month.
+              Sign in with Internet Identity — no password required. Free plan
+              gives you 3 policy generations/month.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -77,7 +85,9 @@ export function AccessGate({ children, onNavigateToPricing }: AccessGateProps) {
             </Button>
 
             <div className="rounded-lg bg-muted/50 border border-border/40 p-3 space-y-1.5">
-              <p className="text-xs font-medium text-foreground/80">Free plan includes:</p>
+              <p className="text-xs font-medium text-foreground/80">
+                Free plan includes:
+              </p>
               <ul className="space-y-1">
                 {[
                   "3 policy generations per month",
@@ -85,7 +95,10 @@ export function AccessGate({ children, onNavigateToPricing }: AccessGateProps) {
                   "Copy to clipboard export",
                   "No credit card required",
                 ].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <li
+                    key={item}
+                    className="flex items-center gap-2 text-xs text-muted-foreground"
+                  >
                     <span className="text-success">✓</span>
                     {item}
                   </li>
@@ -111,7 +124,8 @@ export function AccessGate({ children, onNavigateToPricing }: AccessGateProps) {
 
         <p className="text-center text-xs text-muted-foreground mt-4">
           Secure login powered by{" "}
-          <span className="font-medium">Internet Identity</span> on the Internet Computer
+          <span className="font-medium">Internet Identity</span> on the Internet
+          Computer
         </p>
       </div>
     </div>

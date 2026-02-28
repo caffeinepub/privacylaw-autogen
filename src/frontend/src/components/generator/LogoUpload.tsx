@@ -1,8 +1,9 @@
-import React, { useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Upload, X, Image } from 'lucide-react';
-import { useLogoUpload } from '../../hooks/useLogoUpload';
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Image, Upload, X } from "lucide-react";
+import type React from "react";
+import { useRef } from "react";
+import { useLogoUpload } from "../../hooks/useLogoUpload";
 
 interface LogoUploadProps {
   logoDataUrl: string | null;
@@ -12,13 +13,19 @@ interface LogoUploadProps {
   onRemove: () => void;
 }
 
-export function LogoUpload({ logoDataUrl, logoFileName, error, onUpload, onRemove }: LogoUploadProps) {
+export function LogoUpload({
+  logoDataUrl,
+  logoFileName,
+  error,
+  onUpload,
+  onRemove,
+}: LogoUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (file) onUpload(file);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   return (
@@ -30,12 +37,23 @@ export function LogoUpload({ logoDataUrl, logoFileName, error, onUpload, onRemov
 
       {logoDataUrl ? (
         <div className="flex items-center gap-3 p-2 border border-border rounded-lg bg-muted/30">
-          <img src={logoDataUrl} alt="Logo preview" className="h-10 w-auto max-w-[80px] object-contain rounded" />
+          <img
+            src={logoDataUrl}
+            alt="Logo preview"
+            className="h-10 w-auto max-w-[80px] object-contain rounded"
+          />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">{logoFileName}</p>
-            <p className="text-xs text-muted-foreground">Logo will appear on PDF export</p>
+            <p className="text-xs text-muted-foreground">
+              Logo will appear on PDF export
+            </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={onRemove} className="h-7 w-7 text-muted-foreground hover:text-destructive">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onRemove}
+            className="h-7 w-7 text-muted-foreground hover:text-destructive"
+          >
             <X className="h-4 w-4" />
           </Button>
         </div>

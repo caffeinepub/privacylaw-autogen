@@ -1,19 +1,32 @@
-import { useState } from "react";
-import { Shield, Menu, FileText, LayoutDashboard, LogOut, LogIn, ScanLine } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "./ThemeToggle";
 import { Badge } from "@/components/ui/badge";
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useInternetIdentity } from "@/hooks/useInternetIdentity";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PLAN_BADGE_STYLES } from "@/lib/planConfig";
+import {
+  FileText,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  ScanLine,
+  Shield,
+} from "lucide-react";
+import { useState } from "react";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Page = "landing" | "generator" | "dashboard" | "inspector";
 
@@ -21,7 +34,6 @@ interface NavigationProps {
   currentPage: Page;
   onNavigate: (page: Page) => void;
 }
-
 
 export function Navigation({ currentPage, onNavigate }: NavigationProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -36,7 +48,10 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
     { label: "FAQ", href: "#faq", page: "landing" as const },
   ];
 
-  const handleNavClick = (href: string, page: "landing" | "generator" | "dashboard") => {
+  const handleNavClick = (
+    href: string,
+    page: "landing" | "generator" | "dashboard",
+  ) => {
     if (page === "landing" && currentPage !== "landing") {
       onNavigate("landing");
       setTimeout(() => {
@@ -120,7 +135,11 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
               {/* User dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="hidden md:flex gap-1.5 h-8">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="hidden md:flex gap-1.5 h-8"
+                  >
                     <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
                       <Shield className="h-3.5 w-3.5 text-primary" />
                     </div>
@@ -128,15 +147,24 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem onClick={() => onNavigate("dashboard")} className="gap-2">
+                  <DropdownMenuItem
+                    onClick={() => onNavigate("dashboard")}
+                    className="gap-2"
+                  >
                     <LayoutDashboard className="h-4 w-4" />
                     My Plan
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onNavigate("generator")} className="gap-2">
+                  <DropdownMenuItem
+                    onClick={() => onNavigate("generator")}
+                    className="gap-2"
+                  >
                     <FileText className="h-4 w-4" />
                     Generate Policy
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onNavigate("inspector")} className="gap-2">
+                  <DropdownMenuItem
+                    onClick={() => onNavigate("inspector")}
+                    className="gap-2"
+                  >
                     <ScanLine className="h-4 w-4 text-emerald-500" />
                     AI Inspector
                   </DropdownMenuItem>
@@ -186,7 +214,12 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
           {/* Mobile menu */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button type="button" variant="ghost" size="icon" className="md:hidden">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+              >
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -210,7 +243,10 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
                 <SheetClose asChild>
                   <button
                     type="button"
-                    onClick={() => { onNavigate("inspector"); setMobileOpen(false); }}
+                    onClick={() => {
+                      onNavigate("inspector");
+                      setMobileOpen(false);
+                    }}
                     className="flex items-center gap-2 text-left px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-accent"
                   >
                     <ScanLine className="h-4 w-4 text-emerald-500" />
@@ -229,7 +265,9 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
                           <span
                             className={`text-xs px-2.5 py-1 rounded-full font-medium ${PLAN_BADGE_STYLES[planTier]}`}
                           >
-                            {planTier.charAt(0).toUpperCase() + planTier.slice(1)} Plan
+                            {planTier.charAt(0).toUpperCase() +
+                              planTier.slice(1)}{" "}
+                            Plan
                           </span>
                         </div>
                       )}
@@ -280,7 +318,11 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
                         </Button>
                       </SheetClose>
                       <SheetClose asChild>
-                        <Button onClick={() => onNavigate("generator")} className="w-full" size="sm">
+                        <Button
+                          onClick={() => onNavigate("generator")}
+                          className="w-full"
+                          size="sm"
+                        >
                           <FileText className="h-4 w-4 mr-2" />
                           Start Free
                         </Button>

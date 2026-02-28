@@ -12,7 +12,7 @@ export interface DocumentInputs {
   transfersDataCrossBorder: boolean;
   selectedCountry: string;
   selectedFrameworks: string[];
-  outputLanguage: 'en' | 'hi' | 'de' | 'fr';
+  outputLanguage: "en" | "hi" | "de" | "fr";
 }
 
 export interface ClauseSection {
@@ -51,7 +51,11 @@ export interface Country {
   optionalFrameworks?: string[];
 }
 
-export type DocumentType = 'privacy-policy' | 'terms-of-service' | 'cookie-policy';
+export type DocumentType =
+  | "privacy-policy"
+  | "terms-of-service"
+  | "cookie-policy"
+  | "data-breach";
 
 export interface SavedDraft {
   id: string;
@@ -69,11 +73,11 @@ export interface ComplianceItem {
   id: string;
   label: string;
   description: string;
-  status: 'pass' | 'warning' | 'fail';
+  status: "pass" | "warning" | "fail";
   visible: boolean;
 }
 
-export type RiskLevel = 'Low' | 'Medium' | 'High';
+export type RiskLevel = "Low" | "Medium" | "High";
 
 export interface RiskScore {
   score: number;

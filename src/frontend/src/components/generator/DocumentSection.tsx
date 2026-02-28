@@ -1,4 +1,4 @@
-import type { ClauseSection } from '@/types/documentTypes';
+import type { ClauseSection } from "@/types/documentTypes";
 
 interface DocumentSectionProps {
   section: ClauseSection;
@@ -7,10 +7,13 @@ interface DocumentSectionProps {
 
 export function DocumentSection({ section, depth = 0 }: DocumentSectionProps) {
   const renderContent = (content: string) => {
-    return content.split('\n').map((line, i) => {
+    return content.split("\n").map((line) => {
       if (!line.trim()) return null;
       return (
-        <p key={i} className="mb-2 text-sm leading-relaxed text-foreground/85">
+        <p
+          key={line}
+          className="mb-2 text-sm leading-relaxed text-foreground/85"
+        >
           {line}
         </p>
       );
@@ -28,7 +31,7 @@ export function DocumentSection({ section, depth = 0 }: DocumentSectionProps) {
         )}
         {section.subsections && section.subsections.length > 0 && (
           <div className="mt-3 space-y-3 pl-3 border-l-2 border-primary/10">
-            {section.subsections.map(sub => (
+            {section.subsections.map((sub) => (
               <DocumentSection key={sub.id} section={sub} depth={depth + 1} />
             ))}
           </div>
@@ -47,7 +50,7 @@ export function DocumentSection({ section, depth = 0 }: DocumentSectionProps) {
       )}
       {section.subsections && section.subsections.length > 0 && (
         <div className="mt-2 space-y-2 pl-3">
-          {section.subsections.map(sub => (
+          {section.subsections.map((sub) => (
             <DocumentSection key={sub.id} section={sub} depth={depth + 1} />
           ))}
         </div>

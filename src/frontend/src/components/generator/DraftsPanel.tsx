@@ -1,11 +1,17 @@
-import React from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trash2, FolderOpen, FileText, Clock } from 'lucide-react';
-import { SavedDraft } from '../../types/documentTypes';
-import { useSavedDrafts } from '../../hooks/useSavedDrafts';
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Clock, FileText, FolderOpen, Trash2 } from "lucide-react";
+import React from "react";
+import { useSavedDrafts } from "../../hooks/useSavedDrafts";
+import type { SavedDraft } from "../../types/documentTypes";
 
 interface DraftsPanelProps {
   open: boolean;
@@ -13,20 +19,27 @@ interface DraftsPanelProps {
   onLoadDraft: (draft: SavedDraft) => void;
 }
 
-export function DraftsPanel({ open, onOpenChange, onLoadDraft }: DraftsPanelProps) {
+export function DraftsPanel({
+  open,
+  onOpenChange,
+  onLoadDraft,
+}: DraftsPanelProps) {
   const { drafts, deleteDraft } = useSavedDrafts();
 
   function formatDate(ts: number): string {
-    return new Date(ts).toLocaleDateString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric',
-      hour: '2-digit', minute: '2-digit',
+    return new Date(ts).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   }
 
   const docTypeLabel: Record<string, string> = {
-    'privacy-policy': 'Privacy Policy',
-    'terms-of-service': 'Terms of Service',
-    'cookie-policy': 'Cookie Policy',
+    "privacy-policy": "Privacy Policy",
+    "terms-of-service": "Terms of Service",
+    "cookie-policy": "Cookie Policy",
   };
 
   return (
@@ -38,7 +51,7 @@ export function DraftsPanel({ open, onOpenChange, onLoadDraft }: DraftsPanelProp
             Saved Drafts
           </SheetTitle>
           <SheetDescription>
-            {drafts.length} draft{drafts.length !== 1 ? 's' : ''} saved
+            {drafts.length} draft{drafts.length !== 1 ? "s" : ""} saved
           </SheetDescription>
         </SheetHeader>
 
@@ -46,23 +59,35 @@ export function DraftsPanel({ open, onOpenChange, onLoadDraft }: DraftsPanelProp
           {drafts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <FileText className="h-12 w-12 text-muted-foreground/40 mb-3" />
-              <p className="text-sm font-medium text-muted-foreground">No saved drafts yet</p>
-              <p className="text-xs text-muted-foreground/70 mt-1">Save your current work using the "Save Draft" button</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                No saved drafts yet
+              </p>
+              <p className="text-xs text-muted-foreground/70 mt-1">
+                Save your current work using the "Save Draft" button
+              </p>
             </div>
           ) : (
             <div className="space-y-3 pr-2">
-              {drafts.map(draft => (
-                <div key={draft.id} className="p-3 border border-border rounded-lg bg-card hover:border-primary/50 transition-colors">
+              {drafts.map((draft) => (
+                <div
+                  key={draft.id}
+                  className="p-3 border border-border rounded-lg bg-card hover:border-primary/50 transition-colors"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{draft.name}</p>
+                      <p className="text-sm font-medium truncate">
+                        {draft.name}
+                      </p>
                       <div className="flex items-center gap-1.5 mt-1">
                         <Clock className="h-3 w-3 text-muted-foreground" />
-                        <span className="text-xs text-muted-foreground">{formatDate(draft.timestamp)}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatDate(draft.timestamp)}
+                        </span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-1.5">
                         <Badge variant="outline" className="text-xs py-0">
-                          {docTypeLabel[draft.documentType] || draft.documentType}
+                          {docTypeLabel[draft.documentType] ||
+                            draft.documentType}
                         </Badge>
                         {draft.inputs.selectedCountry && (
                           <Badge variant="secondary" className="text-xs py-0">
@@ -84,7 +109,10 @@ export function DraftsPanel({ open, onOpenChange, onLoadDraft }: DraftsPanelProp
                     variant="outline"
                     size="sm"
                     className="w-full mt-2 h-7 text-xs"
-                    onClick={() => { onLoadDraft(draft); onOpenChange(false); }}
+                    onClick={() => {
+                      onLoadDraft(draft);
+                      onOpenChange(false);
+                    }}
                   >
                     Load Draft
                   </Button>

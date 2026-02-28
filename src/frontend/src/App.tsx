@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { ThemeProvider } from "next-themes";
-import { Toaster } from "@/components/ui/sonner";
 import { Navigation } from "@/components/Navigation";
-import { LandingPage } from "@/pages/LandingPage";
-import { GeneratorPage } from "@/pages/GeneratorPage";
-import { DashboardPage } from "@/pages/DashboardPage";
-import { InspectorPage } from "@/pages/InspectorPage";
+import { Toaster } from "@/components/ui/sonner";
 import { InternetIdentityProvider } from "@/hooks/useInternetIdentity";
+import { DashboardPage } from "@/pages/DashboardPage";
+import { GeneratorPage } from "@/pages/GeneratorPage";
+import { InspectorPage } from "@/pages/InspectorPage";
+import { LandingPage } from "@/pages/LandingPage";
+import { ThemeProvider } from "next-themes";
+import { useState } from "react";
 
 type Page = "landing" | "generator" | "dashboard" | "inspector";
 

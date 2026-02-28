@@ -1,15 +1,21 @@
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
-import { Settings2, Building2, Globe, Shield } from 'lucide-react';
-import { DocumentInputs } from '../../types/documentTypes';
-import { CountryFrameworkSelector } from './CountryFrameworkSelector';
-import { LanguageSelector } from './LanguageSelector';
-import { SupportedLanguage } from '../../lib/translations';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { Building2, Globe, Settings2, Shield } from "lucide-react";
+import React from "react";
+import type { SupportedLanguage } from "../../lib/translations";
+import type { DocumentInputs } from "../../types/documentTypes";
+import { CountryFrameworkSelector } from "./CountryFrameworkSelector";
+import { LanguageSelector } from "./LanguageSelector";
 
 interface SmartInputPanelProps {
   inputs: DocumentInputs;
@@ -26,13 +32,18 @@ export function SmartInputPanel({ inputs, onUpdate }: SmartInputPanelProps) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
-
         {/* Country & Framework */}
         <div>
           <CountryFrameworkSelector
             selectedCountry={inputs.selectedCountry}
             selectedFrameworks={inputs.selectedFrameworks}
-            onChange={(country, frameworks) => onUpdate({ selectedCountry: country, selectedFrameworks: frameworks, country })}
+            onChange={(country, frameworks) =>
+              onUpdate({
+                selectedCountry: country,
+                selectedFrameworks: frameworks,
+                country,
+              })
+            }
           />
         </div>
 
@@ -46,8 +57,13 @@ export function SmartInputPanel({ inputs, onUpdate }: SmartInputPanelProps) {
           </Label>
 
           <div className="space-y-1.5">
-            <Label htmlFor="businessType" className="text-sm">Business Type</Label>
-            <Select value={inputs.businessType} onValueChange={v => onUpdate({ businessType: v })}>
+            <Label htmlFor="businessType" className="text-sm">
+              Business Type
+            </Label>
+            <Select
+              value={inputs.businessType}
+              onValueChange={(v) => onUpdate({ businessType: v })}
+            >
               <SelectTrigger id="businessType">
                 <SelectValue placeholder="Select business type" />
               </SelectTrigger>
@@ -67,32 +83,38 @@ export function SmartInputPanel({ inputs, onUpdate }: SmartInputPanelProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="businessName" className="text-sm">Business Name *</Label>
+            <Label htmlFor="businessName" className="text-sm">
+              Business Name *
+            </Label>
             <Input
               id="businessName"
               value={inputs.businessName}
-              onChange={e => onUpdate({ businessName: e.target.value })}
+              onChange={(e) => onUpdate({ businessName: e.target.value })}
               placeholder="Acme Corp"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="websiteUrl" className="text-sm">Website URL *</Label>
+            <Label htmlFor="websiteUrl" className="text-sm">
+              Website URL *
+            </Label>
             <Input
               id="websiteUrl"
               value={inputs.websiteUrl}
-              onChange={e => onUpdate({ websiteUrl: e.target.value })}
+              onChange={(e) => onUpdate({ websiteUrl: e.target.value })}
               placeholder="https://example.com"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="contactEmail" className="text-sm">Contact Email *</Label>
+            <Label htmlFor="contactEmail" className="text-sm">
+              Contact Email *
+            </Label>
             <Input
               id="contactEmail"
               type="email"
               value={inputs.contactEmail}
-              onChange={e => onUpdate({ contactEmail: e.target.value })}
+              onChange={(e) => onUpdate({ contactEmail: e.target.value })}
               placeholder="privacy@example.com"
             />
           </div>
@@ -108,8 +130,13 @@ export function SmartInputPanel({ inputs, onUpdate }: SmartInputPanelProps) {
           </Label>
 
           <div className="space-y-1.5">
-            <Label htmlFor="dataRetention" className="text-sm">Data Retention Period</Label>
-            <Select value={inputs.dataRetention} onValueChange={v => onUpdate({ dataRetention: v })}>
+            <Label htmlFor="dataRetention" className="text-sm">
+              Data Retention Period
+            </Label>
+            <Select
+              value={inputs.dataRetention}
+              onValueChange={(v) => onUpdate({ dataRetention: v })}
+            >
               <SelectTrigger id="dataRetention">
                 <SelectValue />
               </SelectTrigger>
@@ -119,33 +146,51 @@ export function SmartInputPanel({ inputs, onUpdate }: SmartInputPanelProps) {
                 <SelectItem value="2 years">2 years</SelectItem>
                 <SelectItem value="3 years">3 years</SelectItem>
                 <SelectItem value="5 years">5 years</SelectItem>
-                <SelectItem value="7 years">7 years (legal requirement)</SelectItem>
+                <SelectItem value="7 years">
+                  7 years (legal requirement)
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="analyticsProvider" className="text-sm">Analytics Provider</Label>
-            <Select value={inputs.analyticsProvider} onValueChange={v => onUpdate({ analyticsProvider: v })}>
+            <Label htmlFor="analyticsProvider" className="text-sm">
+              Analytics Provider
+            </Label>
+            <Select
+              value={inputs.analyticsProvider}
+              onValueChange={(v) => onUpdate({ analyticsProvider: v })}
+            >
               <SelectTrigger id="analyticsProvider">
                 <SelectValue placeholder="Select provider" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">None</SelectItem>
-                <SelectItem value="Google Analytics">Google Analytics</SelectItem>
+                <SelectItem value="Google Analytics">
+                  Google Analytics
+                </SelectItem>
                 <SelectItem value="Meta Pixel">Meta Pixel</SelectItem>
                 <SelectItem value="Mixpanel">Mixpanel</SelectItem>
                 <SelectItem value="Amplitude">Amplitude</SelectItem>
-                <SelectItem value="Plausible">Plausible (privacy-friendly)</SelectItem>
-                <SelectItem value="Fathom">Fathom (privacy-friendly)</SelectItem>
+                <SelectItem value="Plausible">
+                  Plausible (privacy-friendly)
+                </SelectItem>
+                <SelectItem value="Fathom">
+                  Fathom (privacy-friendly)
+                </SelectItem>
                 <SelectItem value="Hotjar">Hotjar</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="paymentProcessor" className="text-sm">Payment Processor</Label>
-            <Select value={inputs.paymentProcessor} onValueChange={v => onUpdate({ paymentProcessor: v })}>
+            <Label htmlFor="paymentProcessor" className="text-sm">
+              Payment Processor
+            </Label>
+            <Select
+              value={inputs.paymentProcessor}
+              onValueChange={(v) => onUpdate({ paymentProcessor: v })}
+            >
               <SelectTrigger id="paymentProcessor">
                 <SelectValue placeholder="Select processor" />
               </SelectTrigger>
@@ -172,29 +217,41 @@ export function SmartInputPanel({ inputs, onUpdate }: SmartInputPanelProps) {
           </Label>
 
           <div className="flex items-center justify-between">
-            <Label htmlFor="usesCookies" className="text-sm cursor-pointer">Uses Cookies</Label>
+            <Label htmlFor="usesCookies" className="text-sm cursor-pointer">
+              Uses Cookies
+            </Label>
             <Switch
               id="usesCookies"
               checked={inputs.usesCookies}
-              onCheckedChange={v => onUpdate({ usesCookies: v })}
+              onCheckedChange={(v) => onUpdate({ usesCookies: v })}
             />
           </div>
 
           <div className="flex items-center justify-between">
-            <Label htmlFor="collectsChildrenData" className="text-sm cursor-pointer">Collects Children's Data</Label>
+            <Label
+              htmlFor="collectsChildrenData"
+              className="text-sm cursor-pointer"
+            >
+              Collects Children's Data
+            </Label>
             <Switch
               id="collectsChildrenData"
               checked={inputs.collectsChildrenData}
-              onCheckedChange={v => onUpdate({ collectsChildrenData: v })}
+              onCheckedChange={(v) => onUpdate({ collectsChildrenData: v })}
             />
           </div>
 
           <div className="flex items-center justify-between">
-            <Label htmlFor="transfersDataCrossBorder" className="text-sm cursor-pointer">Cross-Border Data Transfers</Label>
+            <Label
+              htmlFor="transfersDataCrossBorder"
+              className="text-sm cursor-pointer"
+            >
+              Cross-Border Data Transfers
+            </Label>
             <Switch
               id="transfersDataCrossBorder"
               checked={inputs.transfersDataCrossBorder}
-              onCheckedChange={v => onUpdate({ transfersDataCrossBorder: v })}
+              onCheckedChange={(v) => onUpdate({ transfersDataCrossBorder: v })}
             />
           </div>
         </div>
@@ -204,7 +261,9 @@ export function SmartInputPanel({ inputs, onUpdate }: SmartInputPanelProps) {
         {/* Language */}
         <LanguageSelector
           value={inputs.outputLanguage}
-          onChange={(lang: SupportedLanguage) => onUpdate({ outputLanguage: lang })}
+          onChange={(lang: SupportedLanguage) =>
+            onUpdate({ outputLanguage: lang })
+          }
         />
       </CardContent>
     </Card>
